@@ -1,150 +1,109 @@
 // ===== SERVICE WORKER ДЛЯ ОФЛАЙН-РЕЖИМА =====
-const CACHE_NAME = 'personality-test-v1.0';
-const OFFLINE_URL = 'offline.html';
+const CACHE_NAME = 'mbti-test-v2';
+const OFFLINE_URL = '/offline.html';
 
-// Файлы для кэширования при установке
+// Все файлы, которые нужно кэшировать
 const CACHE_FILES = [
-    './',
-    './index.html',
-    './style.css',
-    './script.js',
-    './questions.js',
-    './offline.html',
+    '/',
+    '/index.html',
+    '/offline.html',
+    '/style.css',
+    '/script.js',
+    '/questions.js',
+    '/manifest.json',
+    '/sw.js',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
     'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap'
 ];
 
-// ===== УСТАНОВКА SERVICE WORKER =====
+// ===== УСТАНОВКА =====
 self.addEventListener('install', event => {
-    console.log('[Service Worker] Установка');
+    console.log('[SW] Установка...');
     
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
-                console.log('[Service Worker] Кэширование файлов');
+                console.log('[SW] Кэширование файлов');
                 return cache.addAll(CACHE_FILES);
             })
             .then(() => {
-                console.log('[Service Worker] Установка завершена');
+                console.log('[SW] Установка завершена');
                 return self.skipWaiting();
+            })
+            .catch(error => {
+                console.error('[SW] Ошибка кэширования:', error);
             })
     );
 });
 
 // ===== АКТИВАЦИЯ =====
 self.addEventListener('activate', event => {
-    console.log('[Service Worker] Активация');
+    console.log('[SW] Активация...');
     
-    // Удаляем старые кэши
     event.waitUntil(
         caches.keys().then(cacheNames => {
             return Promise.all(
                 cacheNames.map(cacheName => {
                     if (cacheName !== CACHE_NAME) {
-                        console.log('[Service Worker] Удаление старого кэша:', cacheName);
+                        console.log('[SW] Удаление старого кэша:', cacheName);
                         return caches.delete(cacheName);
                     }
                 })
             );
         }).then(() => {
-            console.log('[Service Worker] Активация завершена');
+            console.log('[SW] Активация завершена');
             return self.clients.claim();
         })
     );
 });
 
-// ===== ПЕРЕХВАТ СЕТЕВЫХ ЗАПРОСОВ =====
+// ===== ПЕРЕХВАТ ЗАПРОСОВ (ОФЛАЙН-РЕЖИМ) =====
 self.addEventListener('fetch', event => {
-    // Пропускаем запросы к Make (Integromat) и другим API
-    if (event.request.url.includes('make.com') || 
-        event.request.url.includes('integrator') ||
-        event.request.url.includes('googleapis.com') ||
-        event.request.url.includes('googlesheets')) {
+    // Пропускаем запросы к вебхукам и аналитике
+    if (event.request.url.includes('make.com') ||
+        event.request.url.includes('hook.eu2') ||
+        event.request.url.includes('googleapis')) {
         return;
     }
     
-    // Для навигационных запросов пробуем сеть, потом кэш
-    if (event.request.mode === 'navigate') {
-        event.respondWith(
-            fetch(event.request)
-                .catch(() => {
-                    return caches.match(OFFLINE_URL);
-                })
-        );
-        return;
-    }
-    
-    // Для остальных запросов: кэш, потом сеть
     event.respondWith(
         caches.match(event.request)
-            .then(response => {
-                if (response) {
-                    return response;
+            .then(cachedResponse => {
+                // Если файл есть в кэше — отдаём его
+                if (cachedResponse) {
+                    return cachedResponse;
                 }
                 
+                // Если нет — пробуем загрузить из сети
                 return fetch(event.request)
-                    .then(response => {
-                        if (response && response.status === 200) {
-                            const responseToCache = response.clone();
+                    .then(networkResponse => {
+                        // Сохраняем в кэш для следующих раз
+                        if (networkResponse && networkResponse.status === 200) {
+                            const responseToCache = networkResponse.clone();
                             caches.open(CACHE_NAME)
                                 .then(cache => {
                                     cache.put(event.request, responseToCache);
                                 });
                         }
-                        return response;
+                        return networkResponse;
                     })
-                    .catch(error => {
-                        console.log('[Service Worker] Ошибка загрузки:', error);
-                        return null;
+                    .catch(() => {
+                        // Если сеть недоступна и файла нет в кэше
+                        if (event.request.mode === 'navigate') {
+                            return caches.match(OFFLINE_URL);
+                        }
+                        return new Response('Файл недоступен офлайн', {
+                            status: 503,
+                            statusText: 'Service Unavailable'
+                        });
                     });
             })
     );
 });
 
-// ===== СИНХРОНИЗАЦИЯ ПРИ ПОЯВЛЕНИИ ИНТЕРНЕТА =====
-self.addEventListener('sync', event => {
-    if (event.tag === 'sync-results') {
-        console.log('[Service Worker] Синхронизация результатов');
-        event.waitUntil(syncResults());
-    }
-});
-
-// Функция синхронизации результатов
-function syncResults() {
-    return Promise.resolve();
-}
-
 // ===== ФОНОВАЯ СИНХРОНИЗАЦИЯ =====
-self.addEventListener('periodicsync', event => {
-    if (event.tag === 'update-cache') {
-        console.log('[Service Worker] Фоновая синхронизация кэша');
-        event.waitUntil(updateCache());
-    }
-});
-
-// Обновление кэша
-function updateCache() {
-    return caches.open(CACHE_NAME)
-        .then(cache => {
-            return Promise.all(
-                CACHE_FILES.map(url => {
-                    return fetch(url)
-                        .then(response => {
-                            if (response.ok) {
-                                return cache.put(url, response);
-                            }
-                        })
-                        .catch(error => {
-                            console.log(`[Service Worker] Не удалось обновить ${url}:`, error);
-                        });
-                })
-            );
-        });
-}
-
-// ===== ПРИЕМ СООБЩЕНИЙ ОТ ОСНОВНОЙ СТРАНИЦЫ =====
 self.addEventListener('message', event => {
-    if (event.data && event.data.type === 'SAVE_RESULTS') {
-        console.log('[Service Worker] Получены результаты для сохранения');
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
     }
 });
