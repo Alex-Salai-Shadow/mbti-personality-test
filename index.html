@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Психологический тип личности</title>
+    
+    <!-- Стили -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- PWA настройки -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+    
+    <!-- Для iOS -->
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Цвет темы -->
+    <meta name="theme-color" content="#007AFF">
+    
+    <!-- Шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Иконки Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Главный контейнер -->
+    <div class="app-container">
+        
+        <!-- ШАПКА САЙТА -->
+        <header class="header">
+            <div class="logo-icon">🧠</div>
+            <div class="header-text">
+                <h1 class="header-title">ЛИЧНОСТЬ — ПРОФЕССИЯ, <br>СПЕЦИАЛЬНОСТЬ — ВУЗ</h1>
+            </div>
+            
+            <!-- Индикатор подключения (правый верхний угол) -->
+            <div class="connection-status-header" id="connection-status-header">
+                <span class="status-indicator online"></span>
+                <span class="status-text">Онлайн</span>
+            </div>
+        </header>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ - СЛАЙДЕР -->
+        <main class="main-content">
+            <div class="slider-wrapper">
+                
+                <!-- СЛАЙД 1: ВВЕДЕНИЕ И РЕГИСТРАЦИЯ -->
+                <div class="slide active" id="slide-1">
+                    <div class="slide-content">
+                        <div class="slide-intro">
+                            <h2 class="slide-title">Психологический тип личности</h2>
+                            <div class="slide-description">
+                                <p>Каждый человек индивидуален. Пройдя психологический тест, можно выявить черты, свойственные особенности личности. Существует взаимосвязь особенностей личности и профессий, в которых человек может самореализоваться, достичь высоких результатов.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="registration-section">
+                            <h3 class="registration-title">Анкета</h3>
+                            <form id="registration-form" class="registration-form">
+                                <div class="form-group">
+                                    <input type="text" id="full-name" placeholder="Имя Фамилия" required autocomplete="name">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <input type="text" id="project-name" placeholder="Название проекта" required autocomplete="organization">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <input type="email" id="email" placeholder="Электронная почта" required autocomplete="email">
+                                </div>
+                                
+                                <button type="submit" class="btn-primary btn-level-up">
+                                    <span>LEVEL UP</span>
+                                    <i class="fas fa-arrow-up"></i>
+                                </button>
+                            </form>
+                            
+                            <div class="motto">
+                                <p>«Сохрани свою уникальность, узнав ее лучше.»</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- СЛАЙД 2: ПРАВИЛА -->
+                <div class="slide" id="slide-2">
+                    <div class="slide-content">
+                        <h2 class="slide-title">Правила прохождения теста</h2>
+                        
+                        <div class="advice-container">
+                            <div class="quote-mark start">«</div>
+                            <div class="advice-text">
+                                <p>Читай и выбирай вариант, который откликается.</p>
+                                <p>Не раздумывай слишком долго — иди за первым импульсом!</p>
+                            </div>
+                            <div class="quote-mark end">»</div>
+                        </div>
+                        
+                        <div class="touch-hint">
+                            <div class="touch-icon">
+                                <i class="fas fa-hand-point-up"></i>
+                            </div>
+                            <p class="hint-text">Коснись, чтобы продолжить</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- СЛАЙД 3-72: ВОПРОСЫ -->
+                <div class="slide question-slide" id="slide-template" style="display: none;">
+                    <div class="slide-content">
+                        <div class="question-header">
+                            <div class="question-counter">
+                                <span class="current-question">1</span> / <span class="total-questions">70</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="question-container">
+                            <h3 class="question-text">Текст вопроса появится здесь</h3>
+                        </div>
+                        
+                        <div class="answers-grid">
+                            <!-- Варианты ответов будут добавлены через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- СЛАЙД 73: РЕЗУЛЬТАТЫ -->
+                <div class="slide" id="slide-result">
+                    <div class="slide-content">
+                        <div class="result-container">
+                            <h2 class="result-title">ТИП</h2>
+                            <div class="result-type" id="result-type"></div>
+                            
+                            <!-- Блок для описания типа -->
+                            <div id="type-descriptions"></div>
+                            
+                            <div class="hashtags-container" id="hashtags-container">
+                                <!-- Хэштеги будут добавлены через JS -->
+                            </div>
+                            
+                            <div class="result-actions">
+                                <button class="btn-secondary" id="theory-toggle">
+                                    <i class="fas fa-info-circle"></i>
+                                    Что это значит?
+                                </button>
+                                
+                                <div class="theory-content" id="theory-content" style="display: none;">
+                                    <h4>MBTI (Myers–Briggs Type Indicator) - Индикатор типов Майерс — Бриггс</h4>
+                                    <p>Это популярный инструмент, основанный на типологии Карла Густава Юнга, который был разработан в середине XX века.</p>
+                                    <p><strong>Ключевая суть:</strong></p>
+                                    <p>Инструмент призван определить один из 16 психологических типов личности на основе четырёх дихотомий (пар предпочтений):</p>
+                                    <ul>
+                                        <li><strong>E (Extraversion) — I (Introversion)</strong><br>
+                                            Экстраверсия — Интроверсия<br>
+                                            Откуда человек черпает энергию: из внешнего мира (общения, действий) или из своего внутреннего мира (размышлений, идей).</li>
+                                        
+                                        <li><strong>S (Sensing) — N (iNtuition)</strong><br>
+                                            Ощущение — Интуиция<br>
+                                            Как человек предпочитает получать информацию: через конкретные факты и опыт (здесь и сейчас) или через patterns, идеи и будущие возможности.</li>
+                                        
+                                        <li><strong>T (Thinking) — F (Feeling)</strong><br>
+                                            Мышление — Чувство<br>
+                                            Как человек принимает решения: на основе логики и объективного анализа или на основе ценностей и учёта чувств людей.</li>
+                                        
+                                        <li><strong>J (Judging) — P (Perceiving)</strong><br>
+                                            Суждение — Восприятие<br>
+                                            Как человек организует свою жизнь: предпочитая структуру, планирование и завершённость (Judging) или гибкость, спонтанность и открытость новой информации (Perceiving).</li>
+                                    </ul>
+                                    <p>Комбинация этих четырёх букв и даёт тип из 16 вариантов (например, INFJ, ESTP, INTP).</p>
+                                    <p><strong>Источник:</strong> <a href="https://www.myersbriggs.org/my-mbti-personality-type/myers-briggs-overview/" target="_blank">Myers & Briggs Foundation</a></p>
+                                </div>
+                                
+                                <div class="action-buttons">
+                                    <button class="btn-action" id="download-btn">
+                                        <i class="fas fa-download"></i>
+                                        <span>Скачать результат</span>
+                                    </button>
+                                    
+                                    <button class="btn-action" id="share-btn">
+                                        <i class="fas fa-share-alt"></i>
+                                        <span>Поделиться</span>
+                                    </button>
+                                    
+                                    <button class="btn-action" id="restart-btn">
+                                        <i class="fas fa-redo"></i>
+                                        <span>Пройти тест снова</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="offline-notice" id="offline-notice" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <p>Нет подключения к интернету. Чтобы передать результат руководителю, нажмите "Поделиться" или "Скачать результат".</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ПОДВАЛ -->
+        <footer class="footer">
+            <p>© 2026 Профориентационное тестирование. Все данные защищены.</p>
+        </footer>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Регистрация Service Worker для PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker зарегистрирован');
+                    })
+                    .catch(error => {
+                        console.log('Ошибка регистрации ServiceWorker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

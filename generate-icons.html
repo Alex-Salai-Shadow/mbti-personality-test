@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Генератор иконок</title>
+    <style>
+        canvas { border: 1px solid #ccc; margin: 10px; }
+        .icon-container { display: flex; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <h1>Генератор временных иконок</h1>
+    <p>Сохраните каждую иконку как файл в папке assets/icons/</p>
+    
+    <div class="icon-container" id="icons"></div>
+    
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        const container = document.getElementById('icons');
+        
+        sizes.forEach(size => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            canvas.id = `icon-${size}`;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Фон
+            ctx.fillStyle = '#007AFF';
+            ctx.fillRect(0, 0, size, size);
+            
+            // Белый круг
+            ctx.fillStyle = '#FFFFFF';
+            const circleSize = size * 0.7;
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, circleSize/2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Буква P
+            ctx.fillStyle = '#007AFF';
+            ctx.font = `bold ${size * 0.4}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('P', size/2, size/2);
+            
+            // Добавляем на страницу
+            container.appendChild(canvas);
+            
+            // Кнопка для скачивания
+            const btn = document.createElement('button');
+            btn.textContent = `Скачать ${size}x${size}`;
+            btn.onclick = () => {
+                const link = document.createElement('a');
+                link.download = `icon-${size}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            container.appendChild(btn);
+            container.appendChild(document.createElement('br'));
+        });
+    </script>
+</body>
+</html>
